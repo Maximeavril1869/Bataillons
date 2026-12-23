@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15150E">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bataillons">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Bataillons</title>
+<link rel="stylesheet" href="noyau.css?v=1">
+<style>
+/* Identité propre au jeu */
+:root{--fond:#15150E;--carte:#23231A;--trait:#4A4937;--encre:#F6F3E3;--doux:#B8B398;--accent:#E6CB6C;--surAccent:#231D05;--voile:color-mix(in srgb,#E6CB6C 14%,#23231A);
+--face:#EFE9D2;--surFace:#23210F;--dos:#3A3928;--titre:"American Typewriter","Rockwell",serif;--police:"Avenir Next",-apple-system,system-ui,sans-serif;--decor:none;--rayon:8px}
+.doux{color:var(--doux)}.pose{display:flex;flex-direction:column;align-items:center;gap:4px}.pose small{color:var(--doux);font-size:12px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.camp0{--camp:#F07F4F;--fonce:#6B2B12}.camp1{--camp:#6FB4EE;--fonce:#143F66}.c.tr{background:var(--camp);color:#14110A;flex-direction:column}.c.tr .fo{position:absolute;top:3px;left:6px;font-size:.62em}.c.tr .em{margin-top:12px;font-size:.95em}.main{--cw:41px;gap:5px}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--camp);margin-right:5px}.terrain{position:relative;width:min(100%,370px);aspect-ratio:100/112}@media(min-width:700px){.terrain{width:min(100%,640px)}}.terrain svg{position:absolute;inset:0;width:100%;height:100%}
+.terrain line{stroke:#7C7860;stroke-width:.9}.reg{fill:#2B2B20}.reg.camp0,.reg.camp1{fill:var(--fonce)}.med{fill:var(--accent);font-size:5px;text-anchor:middle}
+.base{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid #8E8A70;background:var(--fond);padding:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;opacity:1;color:var(--encre)}.base .em{font-size:23px}
+.base.occ{background:var(--camp);border-color:var(--encre);color:#14110A}.base.qg{border-radius:10px;width:58px;border-color:var(--camp);color:var(--camp)}.base.qg.occ{color:#14110A}.base b{position:absolute;right:-5px;top:-7px;background:var(--fond);color:var(--encre);border-radius:9px;padding:0 5px;font-size:13px;border:1px solid var(--trait)}.base i{position:absolute;left:-5px;top:-7px;font:600 11px system-ui;color:var(--doux);background:var(--fond);border-radius:6px;padding:0 4px}.base u{position:absolute;bottom:-9px;text-decoration:none;font-size:12px;background:var(--accent);color:var(--surAccent);border-radius:7px;padding:0 5px}
+.base.can{outline:4px solid var(--accent);outline-offset:2px}.base.neuf{box-shadow:0 0 0 3px var(--encre)}@media(min-width:700px){.base{width:64px;height:64px;font-size:18px}.base .em{font-size:32px}.base.qg{width:82px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home">
+    <header class="tete"><div class="hero" id="hero"></div><h1>Bataillons</h1><p class="sub">Relie tes bases, tiens les régions, prends le QG d'en face.</p></header>
+    <div class="panel"><h3>Mode de jeu</h3><div class="modes" id="segMode"></div></div>
+    <div class="panel" id="panBots"><h3 id="botsTitle"></h3><div class="seg" id="segBots"></div></div>
+    <div class="panel" id="panLevel"><h3>Niveau des ordinateurs</h3><div class="seg" id="segLevel"></div></div>
+    <div id="options"></div>
+    <div class="panel"><h3><label for="n1">Ton prénom</label></h3><input class="txt" id="n1" maxlength="14" autocomplete="off" placeholder="Joueur 1"></div>
+    <div class="panel" id="onlinePanel" hidden>
+      <h3>Compte pour jouer en ligne</h3>
+      <div id="olLogin"><form id="formLogin">
+        <input class="txt" id="olEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="E-mail du compte" aria-label="E-mail du compte">
+        <input class="txt" id="olPwd" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+        <button class="btn sun" id="btnOlLogin" type="submit">Se connecter</button></form></div>
+      <div id="olIn" hidden>
+        <p class="olwho">Connecté : <b id="olWho"></b> <button class="linkbtn" id="btnOlLogout">Se déconnecter</button></p>
+        <h3>Rejoindre une partie</h3>
+        <div class="olrow"><input class="txt" id="olCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Code de la partie"><button class="btn ghost" id="btnOlJoin">Rejoindre</button></div>
+        <button class="btn ghost" id="btnOlPlateau">Afficher en plateau (iPad)</button>
+        <p class="olhint">Plateau : l'écran montre la partie du code tapé, sans y jouer.</p>
+        <h3>Parties en cours</h3><div id="olList"></div>
+      </div>
+      <p class="olerr" id="olErr" role="alert" hidden></p>
+    </div>
+    <button class="btn sun" id="btnNew">Nouvelle partie</button>
+    <button class="btn ghost" id="btnResume" hidden>Reprendre la partie</button>
+    <button class="linkbtn" id="btnRules">Règles du jeu</button>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="topbar"><div class="round"><b id="titre"></b><small id="sous"></small></div>
+      <button class="iconbtn" id="btnScores" aria-label="Scores">☰</button><button class="iconbtn" id="btnMenu" aria-label="Menu">⋯</button></div>
+    <div id="chrono" hidden><div id="chronoBarre"></div><span id="chronoTxt"></span></div>
+    <div id="scene"><div id="opps"></div><div id="table"></div><div class="msg" id="msg" aria-live="polite"></div><div id="mine"></div></div>
+    <div id="actions"></div>
+  </section>
+</div>
+
+<div id="wait" hidden><div class="veilbox"><h2>Partie <span id="waitCode"></span></h2>
+  <p>Demande à l'autre joueur d'ouvrir Bataillons, de choisir « En ligne », puis de taper ce code et « Rejoindre ».</p><p class="waitdots">En attente de l'autre joueur…</p>
+  <button class="btn ghost" id="btnWaitCancel">Annuler la partie</button><button class="linkbtn" id="btnWaitHome">Revenir à l'accueil (la partie reste ouverte)</button></div></div>
+<div id="offbar" role="status" hidden>Hors ligne : ton coup partira dès le retour du réseau</div>
+<div id="fin" hidden><div class="dlg" id="finCorps"></div></div>
+<dialog id="dlgRules"><div class="dlg"><h2>Règles</h2><div id="regles"></div><button class="btn sun" data-close>Compris</button></div></dialog>
+<dialog id="dlgScores"><div class="dlg"><h2>Scores</h2><div id="scoresBody"></div><button class="btn sun" data-close>Fermer</button></div></dialog>
+<dialog id="dlgMenu"><div class="dlg"><h2>Menu</h2><button class="btn ghost" id="btnMenuRules">Règles</button><button class="btn ghost" id="btnMasque" hidden></button><button class="btn ghost" id="btnQuit">Quitter vers l'accueil</button><button class="btn sun" data-close>Retour à la partie</button></div></dialog>
+<script>window.APP_VERSION = '1';</script>
+<script src="outils.js?v=1"></script>
+<script src="jeu.js?v=1"></script>
+<script src="vue.js?v=1"></script>
+<script src="en-ligne.js?v=1"></script>
+<script src="noyau.js?v=1"></script>
+</body>
+</html>
